@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VirusTotal Safety Guard Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="checker.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+
+  <div class="container">
+    <!-- BRAND HEADER -->
+    <header class="brand-header">
+      <div class="logo-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" fill="url(#brandGrad)" />
+          <defs>
+            <linearGradient id="brandGrad" x1="3" y1="2" x2="21" y2="24" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#6366F1"/>
+              <stop offset="1" stop-color="#3B82F6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <span class="brand-title">VIRUSTOTAL SAFETY GUARD</span>
+    </header>
+
+    <!-- STATE 1: SCANNING INTERSTITIAL -->
+    <div id="stateScanning" class="state-card">
+      <div class="radar-container">
+        <div class="radar-sweep"></div>
+        <div class="radar-ring r1"></div>
+        <div class="radar-ring r2"></div>
+        <div class="radar-ring r3"></div>
+        <div class="radar-core">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        </div>
+      </div>
+
+      <h1 class="scan-title">Scanning Website Safety...</h1>
+      <p class="target-url" id="targetUrlDisplay">https://example.com</p>
+
+      <div class="scan-status-box">
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span id="scanStepText">Querying VirusTotal 90+ Security Vendors...</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div id="scanProgressBar" class="progress-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATE 2: SAFE (0 THREATS) -->
+    <div id="stateSafe" class="state-card hidden">
+      <div class="icon-badge badge-safe">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <h1 class="status-title text-safe">Website Verified Safe</h1>
+      <p class="status-sub">VirusTotal scan complete: <strong>0 threats detected</strong> across 90+ security engines.</p>
+      
+      <div class="redirect-notice">
+        <span>Proceeding to destination...</span>
+        <div class="mini-progress"><div id="redirectBar" class="mini-bar"></div></div>
+      </div>
+    </div>
+
+    <!-- STATE 3: DANGEROUS THREAT WARNING -->
+    <div id="stateThreat" class="state-card hidden">
+      <div class="icon-badge badge-danger">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+
+      <div class="threat-header">
+        <span class="warning-pill">SECURITY RISK DETECTED</span>
+        <h1 class="status-title text-danger">Threats Found on this Site</h1>
+        <p class="target-url-danger" id="dangerUrlDisplay">https://malicious-example.com</p>
+      </div>
+
+      <div class="threat-summary-card">
+        <div class="threat-score">
+          <span id="flaggedCount" class="score-num">0</span>
+          <span id="totalEnginesCount" class="score-total">/ 90</span>
+        </div>
+        <div class="threat-meta">
+          <span class="meta-label">Security Vendors Flagged Malicious / Phishing</span>
+          <span id="threatLevelText" class="meta-desc">HIGH SECURITY RISK</span>
+        </div>
+      </div>
+
+      <!-- Flagged Vendors Grid -->
+      <div class="flagged-details">
+        <h3>Vendor Detection Details</h3>
+        <div id="flaggedList" class="flagged-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+        <button id="btnGoBack" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Back to Safety (Recommended)
+        </button>
+
+        <button id="btnToggleAdvanced" class="btn btn-ghost">
+          Advanced &amp; Details
+        </button>
+      </div>
+
+      <!-- ADVANCED BYPASS PANEL -->
+      <div id="advancedPanel" class="advanced-panel hidden">
+        <div class="advanced-box">
+          <p>
+            VirusTotal security scanners identified phishing, malware, or suspicious activity associated with this web page. Continuing may compromise your personal data, passwords, or system security.
+          </p>
+          <div class="bypass-link-wrap">
+            <button id="btnProceedUnsafe" class="btn-bypass">
+              Proceed to website anyway (Unsafe)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATE 4: NO API KEY WARNING -->
+    <div id="stateNoKey" class="state-card hidden">
+      <div class="icon-badge badge-warning">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 class="status-title">VirusTotal API Key Required</h1>
+      <p class="status-sub">Please set your free VirusTotal API Key in the extension settings to enable automatic threat scanning.</p>
+      
+      <div class="action-row">
+        <button id="btnOpenOptions" class="btn btn-primary">Open Settings &amp; Add Key</button>
+        <button id="btnSkipNoKey" class="btn btn-ghost">Continue to Site Without Scan</button>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="checker-footer">
+      <span>Powered by VirusTotal v3 API</span>
+      <span class="dot">•</span>
+      <a id="linkVtReport" href="#" target="_blank" class="vt-report-link">View Full Report on VirusTotal.com</a>
+    </footer>
+  </div>
+
+  <script src="checker.js"></script>
+</body>
+</html>

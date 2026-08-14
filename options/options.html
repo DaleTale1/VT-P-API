@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VirusTotal Safety Guard — Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="glow-bg"></div>
+  <div class="options-container">
+    <!-- HEADER -->
+    <header class="options-header">
+      <div class="brand">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L3 7V12C3 17.55 6.84 22.74 12 24C17.16 22.74 21 17.55 21 12V7L12 2Z" fill="url(#optGrad)"/>
+          <defs>
+            <linearGradient id="optGrad" x1="3" y1="2" x2="21" y2="24">
+              <stop stop-color="#6366F1"/>
+              <stop offset="1" stop-color="#3B82F6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <h1 class="brand-title">VirusTotal Safety Guard</h1>
+          <p class="brand-sub">Settings &amp; API Key Configuration</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- FORM SETTINGS CARD -->
+    <main class="card options-card">
+      <form id="optionsForm">
+
+        <!-- SECTION 1: API KEY -->
+        <div class="form-group">
+          <label for="apiKeyInput" class="form-label">
+            <span>VirusTotal API Key</span>
+            <span class="badge-required">Required</span>
+          </label>
+          <p class="form-hint">
+            Enter your VirusTotal API key. Create a free account at
+            <a href="https://www.virustotal.com/gui/my-apikey" target="_blank" class="link-external">virustotal.com</a>
+            to retrieve your key.
+          </p>
+          <div class="input-password-wrap">
+            <input type="password" id="apiKeyInput" class="form-input" placeholder="Paste your 64-character VirusTotal API key…">
+            <button type="button" id="btnToggleKey" class="btn-toggle-key" title="Show / Hide API key">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="key-test-row">
+            <button type="button" id="btnTestKey" class="btn btn-secondary">Test API Key</button>
+            <span id="testKeyStatus" class="test-status hidden"></span>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <!-- SECTION 2: CACHE DURATION -->
+        <div class="form-group">
+          <label for="cacheTTLInput" class="form-label">Scan Cache Duration (Hours)</label>
+          <p class="form-hint">
+            To avoid hitting the free tier rate limit (4 req/min), clean scan results are cached locally for this many hours.
+          </p>
+          <input type="number" id="cacheTTLInput" class="form-input number-input" min="1" max="168" value="24">
+        </div>
+
+        <hr class="divider">
+
+        <!-- SECTION 3: WHITELIST -->
+        <div class="form-group">
+          <label for="whitelistInput" class="form-label">Domain Whitelist (Skip Scanning)</label>
+          <p class="form-hint">
+            Trusted domains (one per line) that will bypass VirusTotal scans. Sub-domains are matched automatically.
+          </p>
+          <textarea id="whitelistInput" class="form-textarea" rows="6" placeholder="example.com&#10;internal-tool.local"></textarea>
+        </div>
+
+        <!-- SAVE BUTTON & STATUS -->
+        <div class="form-footer">
+          <button type="submit" id="btnSave" class="btn btn-save">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Save Settings
+          </button>
+          <span id="saveStatus" class="save-status hidden">Settings saved successfully!</span>
+        </div>
+
+      </form>
+    </main>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
