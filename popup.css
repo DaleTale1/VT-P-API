@@ -310,6 +310,52 @@ input:checked + .slider:before {
 
 .hidden { display: none !important; }
 
+.file-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.btn-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background: linear-gradient(135deg, #6366F1, #3B82F6);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+
+.btn-upload:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-upload:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.vt-web-link {
+  font-size: 0.7rem;
+  color: #818CF8;
+  text-decoration: none;
+  text-align: center;
+}
+
+.vt-web-link:hover {
+  text-decoration: underline;
+}
+
 /* API NOTICE */
 .api-notice {
   background: rgba(245, 158, 11, 0.1);

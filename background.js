@@ -300,6 +300,57 @@ async function checkFileHash(sha256Hash, apiKey) {
   }
 }
 
+async function uploadFileToVirusTotal(fileData, fileName, apiKey) {
+  if (!apiKey) return { success: false, error: 'NO_API_KEY', message: 'API key missing.' };
+
+  try {
+    const uint8Arr = new Uint8Array(fileData);
+    const blob = new Blob([uint8Arr], { type: 'application/octet-stream' });
+    const formData = new FormData();
+    formData.append('file', blob, fileName || 'uploaded_file');
+
+    let uploadEndpoint = `${VT_BASE}/files`;
+
+    // If file > 32MB (33,554,432 bytes), fetch custom upload URL
+    if (blob.size > 32 * 1024 * 1024) {
+      const urlRes = await fetch(`${VT_BASE}/files/upload_url`, {
+        method: 'GET',
+        headers: { 'x-apikey': apiKey }
+      });
+      if (urlRes.ok) {
+        const urlJson = await urlRes.json();
+        if (urlJson.data) uploadEndpoint = urlJson.data;
+      }
+    }
+
+    const res = await fetch(uploadEndpoint, {
+      method: 'POST',
+      headers: { 'x-apikey': apiKey },
+      body: formData
+    });
+
+    if (!res.ok) {
+      if (res.status === 413) {
+        return { success: false, error: 'FILE_TOO_LARGE', message: 'File is too large for VirusTotal upload.' };
+      } else if (res.status === 429) {
+        return { success: false, error: 'RATE_LIMITED', message: 'VirusTotal rate limit reached (4 req/min for free tier).' };
+      }
+      return { success: false, error: 'UPLOAD_FAILED', message: `Upload failed with HTTP ${res.status}` };
+    }
+
+    const json = await res.json();
+    const analysisId = json.data?.id;
+    if (!analysisId) {
+      return { success: false, error: 'NO_ANALYSIS_ID', message: 'No analysis ID returned from VirusTotal.' };
+    }
+
+    return await pollAnalysis(analysisId, apiKey, 12, 3000);
+  } catch (err) {
+    return { success: false, error: 'NETWORK_ERROR', message: err.message };
+  }
+}
+
+
 /**
  * Validates an API key using the /ip_addresses/8.8.8.8 probe (works on free tier).
  */
@@ -404,6 +455,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       case 'CHECK_FILE_HASH': {
         const settings = await getSettings();
         return await checkFileHash(message.sha256, settings.apiKey);
+      }
+      case 'UPLOAD_FILE': {
+        const settings = await getSettings();
+        return await uploadFileToVirusTotal(message.fileData, message.fileName, settings.apiKey);
       }
       case 'TEST_API_KEY': {
         const result = await validateApiKey(message.apiKey);

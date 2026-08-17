@@ -24,6 +24,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   const fileStatusBadge = document.getElementById('fileStatusBadge');
   const fileStatusText  = document.getElementById('fileStatusText');
   const fileHashEl      = document.getElementById('fileHash');
+  const fileActions     = document.getElementById('fileActions');
+  const btnUploadFile   = document.getElementById('btnUploadFile');
+  const vtWebLink       = document.getElementById('vtWebLink');
+
+  let currentFile   = null;
+  let currentBuffer = null;
 
   // ── Load Settings ──────────────────────────────────────────────────────────
   try {
@@ -81,8 +87,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (file) processFile(file);
   });
 
+  // ── Upload Button Handler ──────────────────────────────────────────────────
+  btnUploadFile.addEventListener('click', async () => {
+    if (!currentFile || !currentBuffer) return;
+
+    btnUploadFile.disabled = true;
+    fileStatusText.textContent = 'Uploading to VirusTotal & scanning...';
+    fileStatusBadge.style.background = 'rgba(99, 102, 241, 0.15)';
+    fileStatusBadge.style.color = '#818CF8';
+
+    try {
+      const fileDataArr = Array.from(new Uint8Array(currentBuffer));
+      const res = await chrome.runtime.sendMessage({
+        action: 'UPLOAD_FILE',
+        fileData: fileDataArr,
+        fileName: currentFile.name
+      });
+
+      if (!res || !res.success) {
+        fileStatusText.textContent = res?.message || 'Upload failed';
+        fileStatusBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+        fileStatusBadge.style.color = '#EF4444';
+        btnUploadFile.disabled = false;
+        return;
+      }
+
+      if (res.threats === 0) {
+        fileStatusText.textContent = `SAFE: 0 Threats Detected (${res.totalEngines} engines)`;
+        fileStatusBadge.style.background = 'rgba(16, 185, 129, 0.15)';
+        fileStatusBadge.style.color = '#10B981';
+      } else {
+        fileStatusText.textContent = `ALERT: ${res.threats} / ${res.totalEngines} Threats Flagged!`;
+        fileStatusBadge.style.background = 'rgba(239, 68, 68, 0.15)';
+        fileStatusBadge.style.color = '#EF4444';
+      }
+      btnUploadFile.classList.add('hidden');
+    } catch (err) {
+      fileStatusText.textContent = 'Upload error: ' + err.message;
+      btnUploadFile.disabled = false;
+    }
+  });
+
   // ── Process File ───────────────────────────────────────────────────────────
   async function processFile(file) {
+    currentFile = file;
     fileResult.classList.remove('hidden');
     fileNameEl.textContent = file.name;
     fileSizeEl.textContent = formatBytes(file.size);
@@ -91,11 +139,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     fileStatusBadge.style.color = '#818CF8';
     fileHashEl.textContent = '...';
 
+    fileActions.classList.add('hidden');
+    btnUploadFile.classList.remove('hidden');
+    btnUploadFile.disabled = false;
+    vtWebLink.classList.add('hidden');
+
     try {
-      const buffer = await file.arrayBuffer();
-      const sha256 = await computeSha256(buffer);
+      currentBuffer = await file.arrayBuffer();
+      const sha256 = await computeSha256(currentBuffer);
       fileHashEl.textContent = sha256;
       fileStatusText.textContent = 'Checking VirusTotal...';
+
+      vtWebLink.href = `https://www.virustotal.com/gui/file/${sha256}`;
 
       const res = await chrome.runtime.sendMessage({ action: 'CHECK_FILE_HASH', sha256 });
 
@@ -105,18 +160,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         fileStatusBadge.style.color = '#F59E0B';
         return;
       }
+
       if (res.notInDatabase) {
         fileStatusText.textContent = 'File hash not yet in VirusTotal database';
         fileStatusBadge.style.background = 'rgba(255, 255, 255, 0.1)';
         fileStatusBadge.style.color = '#9CA3AF';
+        fileActions.classList.remove('hidden');
+        vtWebLink.classList.remove('hidden');
       } else if (res.threats === 0) {
         fileStatusText.textContent = `SAFE: 0 Threats Detected (${res.totalEngines} engines)`;
         fileStatusBadge.style.background = 'rgba(16, 185, 129, 0.15)';
         fileStatusBadge.style.color = '#10B981';
+        fileActions.classList.remove('hidden');
+        btnUploadFile.classList.add('hidden');
+        vtWebLink.classList.remove('hidden');
       } else {
         fileStatusText.textContent = `ALERT: ${res.threats} / ${res.totalEngines} Threats Flagged!`;
         fileStatusBadge.style.background = 'rgba(239, 68, 68, 0.15)';
         fileStatusBadge.style.color = '#EF4444';
+        fileActions.classList.remove('hidden');
+        btnUploadFile.classList.add('hidden');
+        vtWebLink.classList.remove('hidden');
       }
     } catch (err) {
       fileStatusText.textContent = 'Failed to process file: ' + err.message;
